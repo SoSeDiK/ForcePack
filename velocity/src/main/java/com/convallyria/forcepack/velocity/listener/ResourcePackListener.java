@@ -10,11 +10,13 @@ import com.convallyria.forcepack.velocity.config.VelocityConfig;
 import com.convallyria.forcepack.velocity.handler.PackHandler;
 import com.convallyria.forcepack.velocity.resourcepack.VelocityResourcePack;
 import com.velocitypowered.api.command.CommandSource;
+import com.velocitypowered.api.event.Continuation;
 import com.velocitypowered.api.event.PostOrder;
 import com.velocitypowered.api.event.Subscribe;
 import com.velocitypowered.api.event.connection.DisconnectEvent;
 import com.velocitypowered.api.event.player.PlayerResourcePackStatusEvent;
 import com.velocitypowered.api.event.player.ServerPostConnectEvent;
+import com.velocitypowered.api.event.player.configuration.PlayerConfigurationEvent;
 import com.velocitypowered.api.network.ProtocolVersion;
 import com.velocitypowered.api.proxy.Player;
 import com.velocitypowered.api.proxy.ServerConnection;
@@ -22,6 +24,8 @@ import com.velocitypowered.api.proxy.player.ResourcePackInfo;
 import net.kyori.adventure.text.Component;
 
 import java.nio.charset.StandardCharsets;
+import java.util.HashMap;
+import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
@@ -29,14 +33,39 @@ import java.util.UUID;
 public class ResourcePackListener {
 
     private final ForcePackVelocity plugin;
+    private final Map<UUID, Continuation> pendingPacks = new HashMap<>();
 
     public ResourcePackListener(final ForcePackVelocity plugin) {
         this.plugin = plugin;
     }
 
+    @Subscribe
+    public void onConfiguration(PlayerConfigurationEvent event, Continuation continuation) {
+        final Player player = event.player();
+
+        if (plugin.getPackHandler().setPack(player, event.server()))
+            pendingPacks.put(player.getUniqueId(), continuation);
+        else
+            continuation.resume();
+    }
+
+    private void continueConfiguration(Player player) {
+        final Continuation continuation = pendingPacks.remove(player.getUniqueId());
+        if (continuation != null)
+            continuation.resume();
+    }
+
     @Subscribe(order = PostOrder.EARLY)
     public void onPackStatus(PlayerResourcePackStatusEvent event) {
         final Player player = event.getPlayer();
+        final Continuation continuation = pendingPacks.get(player.getUniqueId());
+        if (continuation != null) {
+            if (event.getStatus().isIntermediate()) return;
+
+            continueConfiguration(player);
+            return;
+        }
+
         final Optional<ServerConnection> currentServer = player.getCurrentServer();
         if (currentServer.isEmpty()) {
             plugin.log(player.getUsername() + "'s server does not exist.");

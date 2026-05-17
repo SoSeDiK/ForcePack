@@ -100,7 +100,7 @@ public final class PackHandler {
         });
     }
 
-    public void setPack(final Player player, final ServerConnection server) {
+    public boolean setPack(final Player player, final ServerConnection server) {
         // The player connected to a new server
         // Therefore, any pending resource pack sends from the last server should be cancelled
         final Set<PendingResourcePackSend> pending = pendingTasks.remove(player.getUniqueId());
@@ -117,14 +117,16 @@ public final class PackHandler {
         plugin.log(player.getUsername() + "'s exemptions: geyser, " + geyser + ". permission, " + canBypass + ".");
         if (canBypass || geyser) {
             // Player is exempt from resource packs
-            return;
+            return false;
         }
 
         // Find whether the config contains this server
         final ServerInfo serverInfo = server.getServerInfo();
         final ProtocolVersion protocolVersion = player.getProtocolVersion();
         final int protocol = protocolVersion.getProtocol();
-        plugin.getPacksByServerAndVersion(serverInfo.getName(), protocolVersion).ifPresentOrElse(resourcePacks -> {
+        Optional<Set<ResourcePack>> packsByServerAndVersion = plugin.getPacksByServerAndVersion(serverInfo.getName(), protocolVersion);
+        if (packsByServerAndVersion.isPresent()) {
+            Set<ResourcePack> resourcePacks = packsByServerAndVersion.get();
             final boolean forceApply = protocol != ProtocolVersion.MINECRAFT_1_20_2.getProtocol() && plugin.getConfig().getBoolean("force-constant-download", false);
             if (protocol >= ProtocolVersion.MINECRAFT_1_20_3.getProtocol()) {
                 // Get all packs the player has applied and remove any not on this server!
@@ -138,8 +140,12 @@ public final class PackHandler {
             final boolean forceSend = plugin.getConfig().getBoolean("force-invalid-size", false);
 
             // Get all packs that need to be applied
+            boolean[] sending = new boolean[]{false};
             resourcePacks.stream().filter(pack -> {
-                if (forceApply) return true; // force = all packs are sent
+                if (forceApply) { // force = all packs are sent
+                    sending[0] = true;
+                    return true;
+                }
 
                 // Check if they already have this ResourcePack applied.
                 for (ResourcePackInfo applied : player.getAppliedResourcePacks()) {
@@ -161,44 +167,49 @@ public final class PackHandler {
                     return false;
                 }
 
+                sending[0] = true;
                 return true;
             }).forEach(toApply -> this.runSetPackTask(player, toApply, protocol));
-        }, () -> {
+            return sending[0];
+        }
+        // Indentation fucked for easier diff
             // 1.20.3+ allows us to simply clear all their applied resource packs!
             if (protocol >= ProtocolVersion.MINECRAFT_1_20_3.getProtocol()) {
                 player.clearResourcePacks();
                 plugin.log("Removing all resource packs from %s", player.getUsername());
-                return;
+                return false;
             }
 
             final ResourcePackInfo appliedResourcePack = player.getAppliedResourcePack();
             // This server doesn't have a pack set - send unload pack if enabled and if they already have one
             if (appliedResourcePack == null && protocol != ProtocolVersion.MINECRAFT_1_20_2.getProtocol()) {
                 plugin.log("%s doesn't have a resource pack applied, not sending unload.", player.getUsername());
-                return;
+                return false;
             }
 
             final VelocityConfig unloadPack = plugin.getConfig().getConfig("unload-pack");
             final boolean enableUnload = unloadPack.getBoolean("enable");
             if (!enableUnload) {
                 plugin.log("Unload pack is disabled, not sending for server %s, user %s.", serverInfo.getName(), player.getUsername());
-                return;
+                return false;
             }
 
             final List<String> excluded = unloadPack.getStringList("exclude");
-            if (excluded.contains(serverInfo.getName())) return;
+            if (excluded.contains(serverInfo.getName())) return false;
 
-            plugin.getPacksByServerAndVersion(ForcePackVelocity.EMPTY_SERVER_NAME, player.getProtocolVersion()).ifPresent(packs -> {
+            Optional<Set<ResourcePack>> packsByServerAndVersion1 = plugin.getPacksByServerAndVersion(ForcePackVelocity.EMPTY_SERVER_NAME, player.getProtocolVersion());
+                if (packsByServerAndVersion1.isEmpty()) return false;
+
                 // This can only return 1 pack since at this point the player is <= 1.20.2
+                Set<ResourcePack> packs = packsByServerAndVersion1.get();
                 for (ResourcePack empty : packs) {
                     // If their current applied resource pack is the unloaded one, don't send it again
                     // Checking URL rather than hash should be fine... it's simpler and should be unique.
-                    if (appliedResourcePack == null || appliedResourcePack.getUrl().equals(empty.getURL())) return;
+                    if (appliedResourcePack == null || appliedResourcePack.getUrl().equals(empty.getURL())) return false;
 
                     empty.setResourcePack(player.getUniqueId());
                 }
-            });
-        });
+        return !packs.isEmpty();
     }
 
     private void runSetPackTask(Player player, ResourcePack resourcePack, int protocol) {
