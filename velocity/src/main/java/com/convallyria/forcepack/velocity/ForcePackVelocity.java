@@ -33,9 +33,11 @@ import com.velocitypowered.api.proxy.ConsoleCommandSource;
 import com.velocitypowered.api.proxy.Player;
 import com.velocitypowered.api.proxy.ProxyServer;
 import com.velocitypowered.api.proxy.server.RegisteredServer;
+import io.github.miniplaceholders.api.MiniPlaceholders;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;
 import net.kyori.adventure.text.minimessage.MiniMessage;
+import net.kyori.adventure.text.minimessage.tag.resolver.TagResolver;
 import org.bstats.velocity.Metrics;
 import org.checkerframework.checker.nullness.qual.Nullable;
 import org.slf4j.Logger;
@@ -66,7 +68,8 @@ import java.util.stream.Collectors;
         dependencies = {
             @Dependency(id = "viaversion", optional = true),
             @Dependency(id = "viabackwards", optional = true),
-            @Dependency(id = "viarewind", optional = true)
+            @Dependency(id = "viarewind", optional = true),
+            @Dependency(id = "miniplaceholders", optional = true)
         },
         authors = {"SamB440"}
 )
@@ -134,6 +137,7 @@ public class ForcePackVelocity implements ForcePackPlatform {
         this.loadResourcePacks(null);
         this.registerListeners();
         metricsFactory.make(this, 13678);
+        this.miniPlaceholders = isMiniPlaceholdersAvailable();
     }
 
     @Subscribe
@@ -602,11 +606,19 @@ public class ForcePackVelocity implements ForcePackPlatform {
         return packHandler;
     }
 
-    private MiniMessage miniMessage;
+    private boolean miniPlaceholders = false;
 
     public MiniMessage getMiniMessage() {
-        if (miniMessage != null) return this.miniMessage;
-        return this.miniMessage = MiniMessage.miniMessage();
+        return this.miniPlaceholders ? MiniMessage.builder().tags(TagResolver.resolver(TagResolver.standard(), MiniPlaceholders.audienceGlobalPlaceholders())).build() : MiniMessage.miniMessage();
+    }
+
+    private boolean isMiniPlaceholdersAvailable() {
+        try {
+            var _ = MiniPlaceholders.class.getName();
+            return true;
+        } catch (NoClassDefFoundError _) {
+            return false;
+        }
     }
 
     @Override

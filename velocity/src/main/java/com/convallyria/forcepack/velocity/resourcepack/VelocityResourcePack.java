@@ -73,7 +73,7 @@ public final class VelocityResourcePack extends ResourcePack {
         if (serverConfig != null) {
             final String promptText = serverConfig.getConfig("resourcepack").getString("prompt");
             if (promptText != null) {
-                final Component promptComponent = velocityPlugin.getMiniMessage().deserialize(promptText);
+                final Component promptComponent = velocityPlugin.getMiniMessage().deserialize(promptText, player);
                 infoBuilder = infoBuilder.setPrompt(promptComponent);
             }
         }
