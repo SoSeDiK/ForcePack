@@ -21,6 +21,10 @@ spotless {
     }
 }
 
+dependencies {
+    compileOnly("io.github.miniplaceholders:miniplaceholders-api:3.2.0")
+}
+
 repositories {
     mavenCentral()
     maven("https://erethon.de/repo/")
@@ -36,7 +40,7 @@ repositories {
 project.version = "1.3.75-SNAPSHOT"
 
 java {
-    toolchain.languageVersion.set(JavaLanguageVersion.of(21))
+    toolchain.languageVersion.set(JavaLanguageVersion.of(25))
     disableAutoTargetJvm()
 }
 
@@ -56,7 +60,7 @@ tasks {
 
         // Set the release flag. This configures what version bytecode the compiler will emit, as well as what JDK APIs are usable.
         // See https://openjdk.java.net/jeps/247 for more information.
-        options.release.set(11)
+        options.release.set(25) // 25+ is required for MiniPlaceholders
     }
 
     build {

@@ -149,7 +149,7 @@ public class ResourcePackListener {
         final String text = actions == null ? null : actions.getString("message");
         if (text == null) return;
 
-        final Component component = plugin.getMiniMessage().deserialize(text);
+        final Component component = plugin.getMiniMessage().deserialize(text, player);
         if (kick) {
             player.disconnect(component);
         } else {
@@ -190,7 +190,7 @@ public class ResourcePackListener {
     private boolean disconnectAction(Player player, VelocityConfig actions) {
         final String text = actions.getString("message");
         if (text == null) return true;
-        player.disconnect(plugin.getMiniMessage().deserialize(text));
+        player.disconnect(plugin.getMiniMessage().deserialize(text, player));
         return true;
     }
 
