@@ -101,6 +101,7 @@ public final class PackHandler {
     }
 
     public boolean setPack(final Player player, final ServerConnection server) {
+        if (!player.isActive()) return false;
         // The player connected to a new server
         // Therefore, any pending resource pack sends from the last server should be cancelled
         final Set<PendingResourcePackSend> pending = pendingTasks.remove(player.getUniqueId());
