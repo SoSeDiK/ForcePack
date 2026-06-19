@@ -1,5 +1,6 @@
 plugins {
     id("buildlogic.java-platform-conventions")
+    id("io.papermc.paperweight.userdev")
 }
 
 repositories {
@@ -24,6 +25,7 @@ repositories {
     }
     maven("https://repo.papermc.io/repository/maven-public/")
     maven("https://repo.codemc.io/repository/maven-snapshots/")
+    mavenLocal()
 }
 
 configurations {
@@ -36,13 +38,14 @@ configurations {
 }
 
 dependencies {
+    paperweight.paperDevBundle("26.1.2.build.+")
     implementation(project(":api"))
     implementation(project(":folia"))
     implementation(project(":webserver", "shadow"))
 
-    compileOnly("io.papermc.paper:paper-api:1.21.11-R0.1-SNAPSHOT") {
-        exclude("net.kyori") // avoid conflicts
-    }
+//    compileOnly("io.papermc.paper:paper-api:26.1.2.build.+") {
+//        exclude("net.kyori") // avoid conflicts
+//    }
     compileOnly("com.viaversion:viaversion-api:4.9.2")
     compileOnly("io.netty:netty-all:4.1.105.Final")
     compileOnly("com.github.LoneDev6:api-itemsadder:3.6.1")
@@ -54,7 +57,7 @@ dependencies {
         exclude("net.kyori", "adventure-api") // not up-to-date - use minimessage version
     }
     implementation("net.kyori:adventure-text-minimessage:4.25.0")
-    implementation("com.convallyria.languagy:api:3.0.3-SNAPSHOT") {
+    implementation("com.convallyria.languagy:api:3.0.4-SNAPSHOT") {
         exclude("com.convallyria.languagy.libs")
     }
     implementation("org.bstats:bstats-bukkit:3.0.2")

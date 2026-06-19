@@ -5,6 +5,7 @@ pluginManagement {
     repositories {
         gradlePluginPortal()
         maven("https://repo.spongepowered.org/repository/maven-public/") // Sponge
+        maven("https://repo.papermc.io/repository/maven-public/")
     }
 }
 
