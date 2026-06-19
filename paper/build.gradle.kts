@@ -1,5 +1,6 @@
 plugins {
     id("buildlogic.java-platform-conventions")
+    id("io.papermc.paperweight.userdev")
 }
 
 repositories {
@@ -36,13 +37,14 @@ configurations {
 }
 
 dependencies {
+    paperweight.paperDevBundle("26.1.2.build.+")
     implementation(project(":api"))
     implementation(project(":folia"))
     implementation(project(":webserver", "shadow"))
 
-    compileOnly("io.papermc.paper:paper-api:1.21.11-R0.1-SNAPSHOT") {
-        exclude("net.kyori") // avoid conflicts
-    }
+//    compileOnly("io.papermc.paper:paper-api:26.1.2.build.+") {
+//        exclude("net.kyori") // avoid conflicts
+//    }
     compileOnly("com.viaversion:viaversion-api:4.9.2")
     compileOnly("io.netty:netty-all:4.1.105.Final")
     compileOnly("com.github.LoneDev6:api-itemsadder:3.6.1")

@@ -6,4 +6,5 @@ plugins {
     // scopes, causing a "Cannot set the value of task ':*:spotlessJava' property
     // 'taskService'" error when Gradle tries to wire the shared service.
     id("com.diffplug.spotless") version "8.4.0" apply false
+    id("io.papermc.paperweight.userdev") version "2.0.0-SNAPSHOT" apply false
 }

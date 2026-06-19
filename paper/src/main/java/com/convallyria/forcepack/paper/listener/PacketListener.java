@@ -16,8 +16,11 @@ import com.github.retrooper.packetevents.protocol.player.User;
 import com.github.retrooper.packetevents.wrapper.configuration.client.WrapperConfigClientPluginMessage;
 import com.github.retrooper.packetevents.wrapper.play.client.WrapperPlayClientPluginMessage;
 import com.github.retrooper.packetevents.wrapper.play.client.WrapperPlayClientResourcePackStatus;
+import io.netty.channel.Channel;
 import net.kyori.adventure.resource.ResourcePackStatus;
+import net.minecraft.network.Connection;
 import org.bukkit.Bukkit;
+import org.bukkit.event.player.PlayerResourcePackStatusEvent;
 
 import java.nio.charset.StandardCharsets;
 import java.util.Set;
@@ -105,20 +108,44 @@ public class PacketListener extends PacketListenerAbstract {
         event.setCancelled(true);
 
         final User user = event.getUser();
-        final ForcePackPaperPlayer player = plugin.getForcePackPlayer(user.getUUID()).orElse(null);
-        if (player == null) {
-            // Player isn't valid - wasn't added to waiting (exempt or not yet tracked)
-            return;
-        }
-
         final String[] split = new String(data, StandardCharsets.UTF_8).split(";");
-        plugin.log("Posted event");
-
         final ResourcePackStatus status = ResourcePackStatus.valueOf(split[1]);
         final UUID packId = UUID.fromString(split[0]);
         final boolean proxyRemove = Boolean.parseBoolean(split[2]);
-        final GameProfile gameProfile = new GameProfile(user.getUUID(), user.getName());
-        Bukkit.getPluginManager().callEvent(new MultiVersionResourcePackStatusEvent(gameProfile, packId, status, true, proxyRemove));
+
+        final ForcePackPaperPlayer player = plugin.getForcePackPlayer(user.getUUID()).orElse(null);
+        // Only players we track (not exempt, still waiting) get our status event
+        if (player != null) {
+            plugin.log("Posted event");
+            final GameProfile gameProfile = new GameProfile(user.getUUID(), user.getName());
+            final MultiVersionResourcePackStatusEvent packEvent = new MultiVersionResourcePackStatusEvent(gameProfile, packId, status, true, proxyRemove);
+            Bukkit.getPluginManager().callEvent(packEvent);
+            if (packEvent.isCancelled()) return;
+        }
+
+        applyProxiedStatus(user, status);
+    }
+
+    /**
+     * The proxy handles the resource pack, so Paper never sees the client's status packet and
+     * Player#hasResourcePack / Player#getResourcePackStatus would be outdated. Set it manually.
+     * <p>
+     * Set on the network connection rather than the player, as this may arrive during the configuration phase,
+     * before the player exists. The same connection is kept once they join.
+     */
+    private void applyProxiedStatus(User user, ResourcePackStatus status) {
+        final PlayerResourcePackStatusEvent.Status bukkitStatus;
+        try {
+            bukkitStatus = PlayerResourcePackStatusEvent.Status.valueOf(status.name());
+        } catch (IllegalArgumentException ignored) {
+            // The server version we are on doesn't support this status
+            return;
+        }
+
+        if (!(user.getChannel() instanceof Channel channel)) return;
+        if (!(channel.pipeline().get("packet_handler") instanceof Connection connection)) return;
+
+        connection.resourcePackStatus = bukkitStatus;
     }
 
     private boolean isResourcePackStatus(PacketTypeCommon type) {
