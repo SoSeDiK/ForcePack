@@ -24,7 +24,6 @@ import com.convallyria.forcepack.paper.util.ProtocolUtil;
 import com.convallyria.forcepack.webserver.ForcePackWebServer;
 import com.convallyria.forcepack.webserver.downloader.WebServerDependencyDownloader;
 import com.github.retrooper.packetevents.PacketEvents;
-import io.github.retrooper.packetevents.factory.spigot.SpigotPacketEventsBuilder;
 import net.kyori.adventure.platform.bukkit.BukkitAudiences;
 import net.kyori.adventure.text.minimessage.MiniMessage;
 import org.bstats.bukkit.Metrics;
@@ -160,9 +159,9 @@ public final class ForcePackPaper extends JavaPlugin implements ForcePackPlatfor
         this.generateLang();
         this.createConfig();
 
-        PacketEvents.setAPI(SpigotPacketEventsBuilder.build(this));
-        PacketEvents.getAPI().getSettings().debug(debug()).preViaInjection(true).reEncodeByDefault(false).checkForUpdates(false);
-        PacketEvents.getAPI().load();
+//        PacketEvents.setAPI(SpigotPacketEventsBuilder.build(this));
+//        PacketEvents.getAPI().getSettings().debug(debug()).preViaInjection(true).reEncodeByDefault(false).checkForUpdates(false);
+//        PacketEvents.getAPI().load();
 
         GeyserUtil.isGeyserInstalledHere = Bukkit.getPluginManager().getPlugin("Geyser-Spigot") != null;
 
@@ -171,7 +170,7 @@ public final class ForcePackPaper extends JavaPlugin implements ForcePackPlatfor
         this.scheduler = FoliaScheduler.RUNNING_FOLIA ? new FoliaScheduler(this) : new BukkitScheduler(this);
         this.registerListeners();
         this.registerCommands();
-        PacketEvents.getAPI().init();
+//        PacketEvents.getAPI().init();
 
         // Convert legacy config
         // Check server properties, too
@@ -227,7 +226,7 @@ public final class ForcePackPaper extends JavaPlugin implements ForcePackPlatfor
 
     @Override
     public void onDisable() {
-        PacketEvents.getAPI().terminate();
+//        PacketEvents.getAPI().terminate();
         if (webServer != null) webServer.shutdown();
         if (this.adventure != null) {
             this.adventure.close();

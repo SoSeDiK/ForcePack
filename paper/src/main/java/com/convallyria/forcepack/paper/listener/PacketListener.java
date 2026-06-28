@@ -36,10 +36,10 @@ public class PacketListener extends PacketListenerAbstract {
         this.plugin = plugin;
     }
 
-    @Override
-    public boolean isPreVia() {
-        return true;
-    }
+//    @Override
+//    public boolean isPreVia() {
+//        return true;
+//    }
 
     @Override
     public void onPacketReceive(PacketReceiveEvent event) {

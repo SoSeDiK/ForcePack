@@ -20,7 +20,7 @@ repositories {
         content {
             includeGroup("com.github.retrooper")
             includeGroup("ac.grim.grimac")
-            includeGroup("ac.grim.packetevents")
+//            includeGroup("ac.grim.packetevents")
         }
     }
     maven("https://repo.papermc.io/repository/maven-public/")
@@ -57,7 +57,7 @@ dependencies {
     }
     implementation("net.kyori:adventure-text-minimessage:4.25.0")
     implementation("org.bstats:bstats-bukkit:3.0.2")
-    implementation("com.github.retrooper:packetevents-spigot:2.15.2+42e37c7-SNAPSHOT")
+    compileOnly("com.github.retrooper:packetevents-spigot:2.15.2+42e37c7-SNAPSHOT")
 }
 
 tasks {
