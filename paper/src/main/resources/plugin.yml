@@ -3,6 +3,7 @@ main: com.convallyria.forcepack.paper.ForcePackPaper
 author: SamB440
 description: "Paper/Sponge/Velocity plugin to aid resource pack deployment and enforcement, among other utilities."
 website: https://fortitude.islandearth.net
+depend: [packetevents]
 softdepend: [ViaVersion, ViaBackwards, ViaRewind, ProtocolLib, ProtocolSupport, Geyser-Spigot, ItemsAdder]
 version: '${version}'
 api-version: 1.13

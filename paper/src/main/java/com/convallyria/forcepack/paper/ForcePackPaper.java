@@ -28,7 +28,6 @@ import com.convallyria.languagy.api.adventure.AdventurePlatform;
 import com.convallyria.languagy.api.language.Language;
 import com.convallyria.languagy.api.language.Translator;
 import com.github.retrooper.packetevents.PacketEvents;
-import io.github.retrooper.packetevents.factory.spigot.SpigotPacketEventsBuilder;
 import net.kyori.adventure.platform.bukkit.BukkitAudiences;
 import net.kyori.adventure.text.minimessage.MiniMessage;
 import org.bstats.bukkit.Metrics;
@@ -156,9 +155,9 @@ public final class ForcePackPaper extends JavaPlugin implements ForcePackPlatfor
         this.generateLang();
         this.createConfig();
 
-        PacketEvents.setAPI(SpigotPacketEventsBuilder.build(this));
-        PacketEvents.getAPI().getSettings().debug(debug()).preViaInjection(true).reEncodeByDefault(false).checkForUpdates(false);
-        PacketEvents.getAPI().load();
+//        PacketEvents.setAPI(SpigotPacketEventsBuilder.build(this));
+//        PacketEvents.getAPI().getSettings().debug(debug()).preViaInjection(true).reEncodeByDefault(false).checkForUpdates(false);
+//        PacketEvents.getAPI().load();
 
         GeyserUtil.isGeyserInstalledHere = Bukkit.getPluginManager().getPlugin("Geyser-Spigot") != null;
 
@@ -169,7 +168,7 @@ public final class ForcePackPaper extends JavaPlugin implements ForcePackPlatfor
         this.registerListeners();
         this.registerCommands();
         this.translator = Translator.of(this, "lang", Language.BRITISH_ENGLISH, debug(), AdventurePlatform.create(miniMessage, adventure));
-        PacketEvents.getAPI().init();
+//        PacketEvents.getAPI().init();
 
         // Convert legacy config
         // Check server properties, too
@@ -225,7 +224,7 @@ public final class ForcePackPaper extends JavaPlugin implements ForcePackPlatfor
 
     @Override
     public void onDisable() {
-        PacketEvents.getAPI().terminate();
+//        PacketEvents.getAPI().terminate();
         if (webServer != null) webServer.shutdown();
         if (translator != null) translator.close();
         if (this.adventure != null) {
