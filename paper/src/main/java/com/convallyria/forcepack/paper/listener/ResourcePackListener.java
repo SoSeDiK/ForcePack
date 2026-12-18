@@ -91,7 +91,10 @@ public class ResourcePackListener implements Listener {
 
         // Don't execute kicks - handled by proxy
         if (plugin.velocityMode) {
-            plugin.getScheduler().executeOnMain(() -> this.callBukkitEvent(event));
+            // Proxied statuses fire the bukkit event in VelocityMessageListener, after the status is applied
+            if (!event.isProxy()) {
+                plugin.getScheduler().executeOnMain(() -> this.callBukkitEvent(event));
+            }
             return;
         }
 

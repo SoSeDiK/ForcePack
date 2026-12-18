@@ -34,7 +34,8 @@ public class VelocityMessageListener implements PluginMessageListener {
 
         final PlayerResourcePackStatusEvent.Status status = PlayerResourcePackStatusEvent.Status.valueOf(split[1]);
         plugin.getScheduler().executeAsync(() -> {
-            MultiVersionResourcePackStatusEvent event = new MultiVersionResourcePackStatusEvent(player, UUID.fromString(split[0]), ResourcePackStatus.valueOf(status.name()), true, Boolean.parseBoolean(split[2]));
+            UUID packId = UUID.fromString(split[0]);
+            MultiVersionResourcePackStatusEvent event = new MultiVersionResourcePackStatusEvent(player, packId, ResourcePackStatus.valueOf(status.name()), true, Boolean.parseBoolean(split[2]));
             if (!event.callEvent()) return;
 
             plugin.getScheduler().executeOnMain(() -> {
@@ -44,11 +45,12 @@ public class VelocityMessageListener implements PluginMessageListener {
                 if (connection == null) return;
 
                 try {
-                   var nmsPackStatus = org.bukkit.event.player.PlayerResourcePackStatusEvent.Status.values()[status.ordinal()];
-                   connection.connection.resourcePackStatus = nmsPackStatus;
+                    connection.connection.resourcePackStatus = status;
                 } catch (Exception _) {
                     connection.connection.resourcePackStatus = null;
                 }
+
+                new PlayerResourcePackStatusEvent(player, packId, status).callEvent();
             });
         });
     }
